@@ -4,6 +4,9 @@ from flask_bootstrap import Bootstrap5
 from sqlalchemy.orm import DeclarativeBase
 import os, smtplib, datetime
 from flask_migrate import Migrate
+from email.mime.text import MIMEText
+from email.utils import formataddr, make_msgid, formatdate
+
 
 class Base(DeclarativeBase):
     pass
@@ -24,27 +27,38 @@ login_manager = LoginManager()
 bootstrap = Bootstrap5()
 
 def send_verification_email(code, address):
-    my_email = "dradigitalmessenger@gmail.com"
-    password = os.environ.get("EMAIL_PASSWORD")
-    subject = f"Verify your email address"
+    my_email = "airworthiness@dradigital.net"
+    password = os.environ.get('EMAIL_PASSWORD')
 
-    message = f'Your verification code is: {code}'
+    msg = MIMEText(f"Your verification code is {code}")
+    msg["Subject"] = "DRADigital Account Verification"
+    msg["From"] = formataddr(("Airworthiness", my_email))
+    msg["To"] = address
+    msg["Date"] = formatdate(localtime=True)
+    msg["Message-ID"] = make_msgid(domain="dradigital.net")
 
-    with smtplib.SMTP("smtp.gmail.com", port=587) as connection:
-        connection.starttls()
-        connection.login(user=my_email, password=password)
-        connection.sendmail(from_addr=my_email, to_addrs=address, msg=f"Subject:{subject}\n\n{message}")
+    with smtplib.SMTP("mail.dradigital.net", 587, timeout=20) as server:
+        server.starttls()
+        server.login(my_email, password)
+        server.sendmail(my_email, [msg["To"]], msg.as_string())
+
 
 def send_reset_link(link, address):
-    my_email = "dradigitalmessenger@gmail.com"
-    password = os.environ.get("EMAIL_PASSWORD")
-    subject = "Reset your password"
+    my_email = "airworthiness@dradigital.net"
+    password = os.environ.get('EMAIL_PASSWORD')
 
-    message = f"To reset you password, visit the following link \n {link} \n\n If you did not request a password reset, please ignore this email"
+    msg = MIMEText(f"To reset you password, visit the following link \n {link} \n\n If you did not request a password reset, please ignore this email")
+    msg["Subject"] = "DRADigital Password Reset"
+    msg["From"] = formataddr(("Airworthiness", my_email))
+    msg["To"] = address
+    msg["Date"] = formatdate(localtime=True)
+    msg["Message-ID"] = make_msgid(domain="dradigital.net")
 
-    with smtplib.SMTP("smtp.gmail.com", port=587) as connection:
-        connection.starttls()
-        connection.login(user=my_email, password=password)
-        connection.sendmail(from_addr=my_email, to_addrs=address, msg=f"Subject:{subject}\n\n{message}")
-month = datetime.datetime.now().month
-day = datetime.datetime.now().day
+    with smtplib.SMTP("mail.dradigital.net", 587, timeout=20) as server:
+        server.starttls()
+        server.login(my_email, password)
+        server.sendmail(my_email, [msg["To"]], msg.as_string())
+
+
+
+

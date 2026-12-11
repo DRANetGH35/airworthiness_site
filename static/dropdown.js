@@ -1,38 +1,54 @@
-const statusDropdowns = document.querySelectorAll('#maintenance_item_dropdown')
+// Maintenance item status dropdowns
+document.addEventListener('DOMContentLoaded', function () {
+    const dropdowns = document.querySelectorAll('select[data-id]');
 
-statusDropdowns.forEach(dropdownDiv => {
-    dropdown = dropdownDiv.children[0]
-    const id = dropdown.dataset.id
-    const plane_id = dropdown.dataset.planeId
-    url = `/fetch_maintenance_item/${id}`
+    dropdowns.forEach(dropdown => {
+        const id = dropdown.dataset.id;
+        const planeId = dropdown.dataset.planeId;
 
-    //set select to saved value
-    fetch(url).then(response => response.json()).then(data => {
-        task_status = data['status']
-        dropdown.value = task_status
-    })
+        // Optional: load current status from server (keeps UI in sync)
+        fetch(`/fetch_maintenance_item/${id}`)
+            .then(response => response.json())
+            .then(data => {
+                if (data && data.status) {
+                    dropdown.value = data.status;
+                }
+            })
+            .catch(() => {}); // fail silently if endpoint not available
 
-    //event listener for change event
-    dropdown.addEventListener('change', (event) => {
-        const selected_value = event.target.value
-        changeEvent(id, selected_value, plane_id)
-    })
-})
-// change value in backend when select changed
-function changeEvent(id, selected_value, plane_id){
-    if (selected_value === "edit"){
-        url = `/plane_data/${plane_id}/maintenance_item/${id}`;
-        window.location.href = url;
-    }
-    else{
-    url = `/change_maintenance_status`;
-    let data= new FormData;
-    data.append('id', id)
-    data.append('selected_value', selected_value)
-    fetch(url, {
-        "method": "POST",
-        "body": data
-    })
-    window.location.reload()
-    }
-}
+        dropdown.addEventListener('change', function () {
+            const selected = this.value;
+
+            if (selected === 'edit') {
+                window.location.href = `/plane_data/${planeId}/maintenance_item/${id}`;
+                return;
+            }
+
+            if (selected === 'delete') {
+                if (!confirm('Delete this maintenance item? This cannot be undone.')) {
+                    // Reset to previous value (incomplete is the safe default)
+                    this.value = 'incomplete';
+                    return;
+                }
+            }
+
+            // Send status change / delete
+            const formData = new FormData();
+            formData.append('id', id);
+            formData.append('selected_value', selected);
+
+            fetch('/change_maintenance_status', {
+                method: 'POST',
+                body: formData
+            })
+            .then(() => {
+                window.location.reload();
+            })
+            .catch(err => {
+                console.error('Status update failed', err);
+                alert('Could not update the item. Please try again.');
+                window.location.reload();
+            });
+        });
+    });
+});

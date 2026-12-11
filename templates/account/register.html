@@ -1,47 +1,41 @@
-{% from "bootstrap5/form.html" import render_form %}
-{% extends "base.html" %} {% block content %}
+{% extends "base.html" %}
+{% block content %}
 
-{% include 'navbar.html' %}
-
-<body>
-<main>
 <div class="custom-body">
-<div class="custom-main">
-<form name="registerForm" id="registerForm" action="/register" method="POST">
-    <div class="custom-form-row">
-        <label for="name">Username:</label>
-        <input class="form-control-sm custom-form-input" name="name" id="name" type="text" placeholder="username">
-    </div>
-    <div class="custom-form-row" style="padding: 0;"><p id="nameError" class="error"></p></div>
-    <div class="custom-form-row" style="padding-left:40px;">
-        <label for="email">Email:</label>
-        <input class="form-control-sm custom-form-input" name="email" id="email" type="text" placeholder="yourmail@mail.com">
-    </div>
-    <div class="custom-form-row" style="padding: 0;"><p id="emailError" class="error"></p></div>
-    <div class="custom-form-row" style="padding-left:12px;">
-        <label for="password">Password:</label>
-        <input class="form-control-sm custom-form-input" id="password" name="password" type="password" placeholder="password">
-    </div>
-    <div class="custom-form-row" style="padding: 0;"><p id="passwordError" class="error"></p></div>
-    <div class="custom-form-row" style="padding-left:20px;">
-        <label for="confirm">Confirm:</label>
-        <input class="form-control-sm custom-form-input" id="confirm" type="password" placeholder="password">
-    </div>
-    <div class="custom-form-row" style="padding: 0;"><p id="confirmError" class="error"></p></div>
-    <div class="custom-form-row">
-        <input class="btn btn-primary" type="submit" id="submit">
-    </div>
-</form>
-    <div class="custom-form-row">
-        <p id="result" class="error">{{ error }}</p>
+    <div class="custom-main">
+        <div class="section-card">
+            <h3 class="mb-4 text-center">Create Account</h3>
+            <form name="registerForm" id="registerForm" action="/register" method="POST">
+                <div class="mb-3">
+                    <label for="name" class="form-label">Username</label>
+                    <input class="form-control" name="name" id="name" type="text" placeholder="Username" required>
+                    <p id="nameError" class="error small mt-1 mb-0"></p>
+                </div>
+                <div class="mb-3">
+                    <label for="email" class="form-label">Email</label>
+                    <input class="form-control" name="email" id="email" type="email" placeholder="you@example.com" required>
+                    <p id="emailError" class="error small mt-1 mb-0"></p>
+                </div>
+                <div class="mb-3">
+                    <label for="password" class="form-label">Password</label>
+                    <input class="form-control" id="password" name="password" type="password" placeholder="Password" required>
+                    <p id="passwordError" class="error small mt-1 mb-0"></p>
+                </div>
+                <div class="mb-3">
+                    <label for="confirm" class="form-label">Confirm Password</label>
+                    <input class="form-control" id="confirm" type="password" placeholder="Confirm password" required>
+                    <p id="confirmError" class="error small mt-1 mb-0"></p>
+                </div>
+                <button class="btn btn-accent btn-modern w-100" type="submit" id="submit">Register</button>
+            </form>
+            {% if error %}
+            <p class="error text-center mt-2 mb-0">{{ error }}</p>
+            {% endif %}
+        </div>
+        <p class="text-center text-secondary small">
+            Already have an account? <a href="/login" class="text-accent">Log in</a>
+        </p>
     </div>
 </div>
-</div>
-</main>
-<script src="{{ url_for('static', filename='register_form_validation.js') }}"></script>
-</body>
-
-{% include 'footer.html' %}
 
 {% endblock %}
-

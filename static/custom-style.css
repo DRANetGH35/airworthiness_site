@@ -1,57 +1,401 @@
-h6{
-    margin-bottom:0;
+/* Modern Airworthiness Tracker Styles
+   Built on Bootstrap 5 dark theme with custom polish
+*/
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+:root {
+  --bg-primary: #0f172a;
+  --bg-secondary: #1e293b;
+  --bg-card: #1e293b;
+  --bg-elevated: #334155;
+  --text-primary: #f1f5f9;
+  --text-secondary: #94a3b8;
+  --accent: #38bdf8;
+  --accent-hover: #0ea5e9;
+  --accent-soft: rgba(56, 189, 248, 0.15);
+  --border: #334155;
+  --success: #22c55e;
+  --warning: #f59e0b;
+  --danger: #ef4444;
+  --radius: 12px;
+  --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3), 0 2px 4px -2px rgba(0, 0, 0, 0.2);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.4);
 }
 
-.hidden{
-    display:none;
-}
-.show{
-    display:flex;
-}
-
-.custom-main{
-    display:flex;
-    justify-content:center;
-    flex-direction:column;
-    max-width: 1000px;
-}
-.custom-row{
-    display:flex;
-    justify-content:center;
-    padding:20px;
-}
-.custom-form-row{
-    display:flex;
-    justify-content:center;
-    padding:5px;
-    margin:0;
-}
-.custom-form-input{
-    width:200px;
-}
-.custom-body{
-    display:flex;
-    align-items:center;
-    flex-direction:column;
-}
-.error{
-    color:red;
-    margin: 0;
-}
-.custom-table{
-    max-width:100vw;
-    width:100vw;
-}
-.custom-table-input{
-    width: 35px;
-}
-/*This stuff keeps the footer at the bottom */
 body {
-  display: flex;
-  flex-direction: column;
-  min-height: 100vh; /* Ensures the body is at least the full screen height */
-  margin: 0;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  background-color: var(--bg-primary) !important;
+  color: var(--text-primary);
+  line-height: 1.6;
 }
-main{
-    flex: 1;
+
+/* Navbar */
+.navbar {
+  background: var(--bg-secondary) !important;
+  border-bottom: 1px solid var(--border);
+  backdrop-filter: blur(12px);
+  padding: 0.75rem 0;
+}
+
+.navbar-brand {
+  font-weight: 700;
+  font-size: 1.25rem;
+  color: var(--accent) !important;
+  letter-spacing: -0.02em;
+}
+
+.nav-link {
+  font-weight: 500;
+  color: var(--text-secondary) !important;
+  transition: color 0.2s;
+}
+
+.nav-link:hover,
+.nav-link.active {
+  color: var(--text-primary) !important;
+}
+
+/* Main layout */
+.custom-body {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 2rem 1rem;
+  width: 100%;
+}
+
+.custom-main {
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+/* Cards & containers */
+.card-modern,
+.plane-card,
+.section-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 1.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.plane-header {
+  background: linear-gradient(135deg, var(--bg-secondary), var(--bg-elevated));
+  border-radius: var(--radius);
+  padding: 1.5rem;
+  margin-bottom: 1.5rem;
+  border: 1px solid var(--border);
+}
+
+.plane-header h3 {
+  margin: 0 0 0.5rem 0;
+  font-weight: 700;
+  font-size: 1.5rem;
+}
+
+.meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+}
+
+.meta-row span strong {
+  color: var(--text-primary);
+}
+
+/* Tables */
+.table-modern {
+  background: var(--bg-card);
+  border-radius: var(--radius);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+}
+
+.table-modern thead {
+  background: var(--bg-elevated);
+}
+
+.table-modern th {
+  font-weight: 600;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-secondary);
+  border-bottom: 1px solid var(--border);
+  padding: 0.85rem 1rem;
+}
+
+.table-modern td {
+  padding: 0.75rem 1rem;
+  border-color: var(--border);
+  vertical-align: middle;
+}
+
+.table-modern tbody tr:hover {
+  background: var(--accent-soft);
+}
+
+/* Buttons */
+.btn-modern {
+  border-radius: 8px;
+  font-weight: 500;
+  padding: 0.5rem 1rem;
+  transition: all 0.2s;
+}
+
+.btn-accent {
+  background: var(--accent);
+  border: none;
+  color: #0f172a;
+  font-weight: 600;
+}
+
+.btn-accent:hover {
+  background: var(--accent-hover);
+  color: #0f172a;
+  transform: translateY(-1px);
+}
+
+.btn-outline-modern {
+  border: 1px solid var(--border);
+  color: var(--text-primary);
+  background: transparent;
+}
+
+.btn-outline-modern:hover {
+  background: var(--bg-elevated);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* Forms */
+.form-control, .form-select {
+  background: var(--bg-primary);
+  border: 1px solid var(--border);
+  color: var(--text-primary);
+  border-radius: 8px;
+  padding: 0.6rem 0.9rem;
+}
+
+.form-control:focus, .form-select:focus {
+  background: var(--bg-primary);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+  color: var(--text-primary);
+}
+
+/* List group (plane selection) */
+.list-group-item {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  color: var(--text-primary);
+  margin-bottom: 0.5rem;
+  border-radius: 10px !important;
+  padding: 1rem 1.25rem;
+  transition: all 0.2s;
+}
+
+.list-group-item:hover {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  transform: translateX(4px);
+}
+
+.list-group-item-action {
+  font-weight: 500;
+}
+
+/* Footer */
+footer {
+  border-top: 1px solid var(--border);
+  margin-top: 3rem;
+  background: var(--bg-secondary);
+}
+
+/* Utilities */
+.text-accent { color: var(--accent) !important; }
+.bg-card { background: var(--bg-card) !important; }
+
+h1, h2, h3, h4, h5, h6 {
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+/* Mobile-friendly adjustments */
+@media (max-width: 768px) {
+  .custom-body {
+    padding: 1rem 0.75rem;
+  }
+
+  .plane-header,
+  .section-card {
+    padding: 1rem;
+    margin-bottom: 1rem;
+    border-radius: 10px;
+  }
+
+  .plane-header h3 {
+    font-size: 1.35rem;
+  }
+
+  .meta-row {
+    gap: 0.75rem;
+    font-size: 0.85rem;
+  }
+
+  /* Stack header action buttons */
+  .plane-header .d-flex,
+  .section-card > .d-flex {
+    flex-direction: column;
+    align-items: stretch !important;
+    gap: 0.75rem;
+  }
+
+  .plane-header .btn,
+  .section-card .btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  /* Tables: horizontal scroll + tighter cells */
+  .table-responsive-modern {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    border-radius: 10px;
+  }
+
+  .table-modern {
+    min-width: 520px; /* allows horizontal scroll instead of crushing */
+  }
+
+  .table-modern th,
+  .table-modern td {
+    padding: 0.6rem 0.65rem;
+    font-size: 0.875rem;
+    white-space: nowrap;
+  }
+
+  .table-modern th:last-child,
+  .table-modern td:last-child {
+    white-space: normal;
+  }
+
+  /* Smaller inputs and selects */
+  .table-input,
+  .form-select-sm {
+    max-width: 100px;
+    font-size: 0.875rem;
+  }
+
+  /* Welcome box */
+  .welcome-box {
+    padding: 2rem 0.5rem;
+  }
+
+  .welcome-box h2 {
+    font-size: 1.6rem;
+  }
+
+  /* List group items */
+  .list-group-item {
+    padding: 0.85rem 1rem;
+  }
+
+  /* Navbar brand a bit smaller */
+  .navbar-brand {
+    font-size: 1.1rem;
+  }
+
+  /* Make form buttons full width on mobile */
+  .section-card form .btn,
+  .custom-main .btn {
+    width: 100%;
+  }
+}
+
+/* Extra small phones */
+@media (max-width: 480px) {
+  .table-modern {
+    min-width: 480px;
+  }
+
+  .table-modern th,
+  .table-modern td {
+    padding: 0.5rem 0.5rem;
+    font-size: 0.8rem;
+  }
+
+  .badge {
+    font-size: 0.7rem;
+  }
+}
+
+/* Ensure tables never overflow the page */
+.table-responsive-modern {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  max-width: 100%;
+}
+
+/* Status badges */
+.badge-status {
+  padding: 0.35em 0.65em;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.badge-incomplete { background: var(--warning); color: #000; }
+.badge-complete { background: var(--success); color: #000; }
+.badge-warning { background: #f59e0b; color: #000; }
+.badge-danger { background: #ef4444; color: #fff; }
+
+/* Maintenance row status colors — target cells for reliable override */
+.table-modern tbody tr.row-approaching td,
+.table-modern tbody tr.row-approaching:hover td {
+  background-color: rgba(245, 158, 11, 0.22) !important;
+}
+
+.table-modern tbody tr.row-overdue td,
+.table-modern tbody tr.row-overdue:hover td {
+  background-color: rgba(239, 68, 68, 0.22) !important;
+}
+
+.table-modern tbody tr.row-approaching {
+  border-left: 4px solid #f59e0b !important;
+}
+
+.table-modern tbody tr.row-overdue {
+  border-left: 4px solid #ef4444 !important;
+}
+
+/* Small inputs in tables */
+.table-input {
+  width: 90px;
+  background: var(--bg-primary);
+  border: 1px solid var(--border);
+  color: var(--text-primary);
+  border-radius: 6px;
+  padding: 0.25rem 0.5rem;
+}
+
+/* Welcome / empty states */
+.welcome-box {
+  text-align: center;
+  padding: 3rem 1rem;
+}
+
+.welcome-box h2 {
+  font-size: 2rem;
+  margin-bottom: 0.5rem;
+}
+
+.welcome-box p {
+  color: var(--text-secondary);
+  margin-bottom: 2rem;
 }

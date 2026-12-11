@@ -134,7 +134,7 @@ def plane_data(plane_id):
     maintenance_table = db.session.execute(select(MaintenanceEntry).where(MaintenanceEntry.plane_id == plane_id)).scalars().all()
     time_table = getRecentEntries(plane)
     engine = plane.get_latest_engine()
-    return render_template('plane_data_page.html', plane=plane, time_table=time_table, maintenance_table=maintenance_table, engine=engine)
+    return render_template('plane_data_page.html', plane=plane, time_table=time_table, maintenance_table=maintenance_table, engine=engine, today=datetime.date.today())
 
 @login_required
 @app.route('/time_table/plane_<plane_id>')

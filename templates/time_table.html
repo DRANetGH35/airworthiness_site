@@ -1,43 +1,102 @@
-{% from "bootstrap5/form.html" import render_form %}
-{% extends "base.html" %} {% block content %}
-{% include 'navbar.html' %}
+{% extends "base.html" %}
+{% block content %}
 
-
-
-<div style="display:flex; flex-direction:column; align-items:center;">
-    <div style="display:flex; flex-direction:column; align-items:center;">
-    <h3 id="plane">{{plane.name}}  -  {{ plane.id }}: {{plane.tach_hours}} (tach hours)</h3>
-    <div style="display:flex; align-items:center;">
-    <h6>Pilot: {{current_user.name}}: {{current_user.hobbs_time | round(2)}} (hobbs time)</h6>
+<div class="custom-body">
+    <!-- Plane Header -->
+    <div class="plane-header">
+        <div class="d-flex justify-content-between align-items-start flex-wrap gap-3">
+            <div>
+                <h3 id="plane">{{ plane.name }}</h3>
+                <div class="meta-row">
+                    <span>Aircraft ID: <strong>{{ plane.id }}</strong></span>
+                    <span>Tach: <strong>{{ plane.tach_hours }} hrs</strong></span>
+                </div>
+            </div>
+            <a href="/plane_data/{{ plane.id }}" class="btn btn-outline-modern btn-sm btn-modern">
+                <i class="bi bi-arrow-left me-1"></i> Back to plane
+            </a>
+        </div>
+        
+        <hr style="border-color: var(--border); margin: 1rem 0;">
+        
+        <div class="meta-row">
+            <span>Pilot: <strong>{{ current_user.name }}</strong></span>
+            <span>Hobbs: <strong>{{ current_user.hobbs_time | round(2) }}</strong></span>
+        </div>
     </div>
-    <h3>Engines</h3>
-<table style="width: 100vw;" class="table table-striped custom-table table-dark">
-    <thead>
-        <th>Created</th><th>Engine</th><th>Num overhauls</th><th>Num Entries</th>
-    </thead>
-    {% for engine in engine_table %}
-    <tr>
-        <td>{{engine.created.strftime("%y-%m-%d")}}</td><td><a href="/engine_{{engine.id}}" class="btn btn-link">{{engine}}</a></td><td>{{engine.overhauls | length}}</td><td>{{engine.time_entries | length }}</td>
-    </tr>
-    {% endfor %}
-</table>
-<h3>Time Table</h3>
-<table style="width: 100vw;" class="table table-striped custom-table table-dark">
-    <thead>
-    <tr>
-        <th>Time</th><th>Tach</th><th>engine id</th><th>overhaul id</th>
-    </tr>
-    </thead>
-    {% for time_entry in time_table %}
-    <tr id="time_entry_id_{{ time_entry.id }}">
-    <td>{{ time_entry.created.strftime("%y-%m-%d") }}</td><td><p id="tach_time_{{time_entry.id}}">{{time_entry.tach_time}}</p><input id="edit_field_{{time_entry.id}}" type="text" class="hidden custom-table-input"></td><td>{{time_entry.engine_id}}</td><td>{{time_entry.overhaul_id}}</td>
-    </tr>
-    {% endfor %}
-</table>
-</div>
-<p id='error' class="error">{{error}}</p>
 
+    <!-- Engines -->
+    <div class="section-card">
+        <h5 class="mb-3"><i class="bi bi-gear-fill me-2 text-accent"></i>Engines</h5>
+        <div class="table-responsive-modern">
+            <table class="table table-modern table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th>Created</th>
+                        <th>Engine</th>
+                        <th>Overhauls</th>
+                        <th>Entries</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for engine in engine_table %}
+                    <tr>
+                        <td>{{ engine.created.strftime("%Y-%m-%d") }}</td>
+                        <td>
+                            <a href="/engine_{{ engine.id }}" class="text-accent text-decoration-none fw-medium">
+                                {{ engine }}
+                            </a>
+                        </td>
+                        <td>{{ engine.overhauls | length }}</td>
+                        <td>{{ engine.time_entries | length }}</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="4" class="text-center text-secondary py-3">No engines recorded.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Full Time Table -->
+    <div class="section-card">
+        <h5 class="mb-3"><i class="bi bi-clock-history me-2 text-accent"></i>Time Table</h5>
+        <div class="table-responsive-modern">
+            <table class="table table-modern table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Tach</th>
+                        <th>Engine ID</th>
+                        <th>Overhaul ID</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for time_entry in time_table %}
+                    <tr id="time_entry_id_{{ time_entry.id }}">
+                        <td>{{ time_entry.created.strftime("%Y-%m-%d") }}</td>
+                        <td>
+                            <span id="tach_time_{{ time_entry.id }}">{{ time_entry.tach_time }}</span>
+                            <input id="edit_field_{{ time_entry.id }}" type="text" class="table-input d-none">
+                        </td>
+                        <td>{{ time_entry.engine_id }}</td>
+                        <td>{{ time_entry.overhaul_id or "—" }}</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="4" class="text-center text-secondary py-4">No time entries yet.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    {% if error %}
+    <p id="error" class="error text-center mt-2">{{ error }}</p>
+    {% endif %}
 </div>
-<script src="{{ url_for('static', filename='add_maintenance_item.js') }}"></script>
-{% include 'footer.html' %}
+
 {% endblock %}

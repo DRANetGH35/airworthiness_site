@@ -1,35 +1,30 @@
-{% from "bootstrap5/form.html" import render_form %}
-{% extends "base.html" %} {% block content %}
+{% extends "base.html" %}
+{% block content %}
 
-{% include 'navbar.html' %}
-<body>
-<main>
 <div class="custom-body">
-
-
 {% if current_user.is_authenticated %}
     {% if not current_user.is_verified() %}
-    {%  include 'account_verification.html' %}
+        {% include 'account_verification.html' %}
     {% else %}
-    <div style="display:flex; align-items:center; flex-direction:column;">
-        <p>Welcome {{ current_user.name }}</p>
+        <div class="welcome-box">
+            <h2>Welcome back, <span class="text-accent">{{ current_user.name }}</span></h2>
+            <p>Select an aircraft to manage its airworthiness records.</p>
+        </div>
         {% include 'plane_selection.html' %}
-    </div>
     {% endif %}
 {% else %}
-<div class="custom-main">
-<div class="custom-row">
-    <a href='/login' class="btn btn-secondary">Log in</a>
-</div>
-<div class="custom-row">
-    <a href="/register" class="btn-link">register</a>
-</div>
-</div>
-
+    <div class="welcome-box">
+        <div class="mb-4">
+            <i class="bi bi-airplane-engines" style="font-size: 3.5rem; color: var(--accent);"></i>
+        </div>
+        <h2>Aircraft Airworthiness Tracker</h2>
+        <p>Track tach times, maintenance schedules, engines, and overhauls in one clean place.</p>
+        <div class="d-flex flex-column flex-sm-row gap-3 justify-content-center">
+            <a href="/login" class="btn btn-accent btn-modern px-4">Log in</a>
+            <a href="/register" class="btn btn-outline-modern btn-modern px-4">Create account</a>
+        </div>
+    </div>
 {% endif %}
 </div>
-</main>
-</body>
-{% include 'footer.html' %}
 
 {% endblock %}

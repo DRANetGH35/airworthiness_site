@@ -1,79 +1,198 @@
-{% from "bootstrap5/form.html" import render_form %}
-{% extends "base.html" %} {% block content %}
-{% include 'navbar.html' %}
+{% extends "base.html" %}
+{% block content %}
 
-<body>
-<main>
 <div class="custom-body">
-<div style="display:flex; flex-direction:column; align-items:center;">
-<h3 id="plane">{{plane.name}}  -  {{ plane.id }}: {{plane.tach_hours}} (tach hours)</h3>
-<div style="display:flex; align-items:center;">
-<h6>Pilot: {{current_user.name}}: {{current_user.hobbs_time | round(2)}} (hobbs time)</h6>
-</div>
-<div style="display:flex; align-items:center; margin-top: 10px;">
-<h6 id="engine">Engine: {{engine.serial}}: {{ engine.tach_hours }} (tach hours)</h6><a onclick="if(confirm('Are you sure?')){}else{event.preventDefault()}" href="/plane_data/{{plane.id}}/add_new_engine" class="btn btn-link">New engine</a>
-</div>
-<div style="display:flex; align-items:center;">
-<h6>Since Major Overhaul: {{ engine.get_latest_overhaul().tach_hours }}</h6><a onclick="if(confirm('Are you sure?')){}else{event.preventDefault()}" href="/plane_data/{{engine.id}}/overhaul" class="btn btn-link">overhaul</a>
-</div>
-</div>
-<table style="width: 100vw;" class="table table-striped custom-table table-dark">
-    <thead>
-    <tr>
-        <th>Time</th><th>Tach</th><th>Hobbs</th><td></td>
-    </tr>
-    </thead>
-    {% for time_entry in time_table %}
-    <tr id="time_entry_id_{{ time_entry.id }}">
-    <td>{{ time_entry.created.strftime("%y-%m-%d") }}</td><td><p id="tach_time_{{time_entry.id}}">{{time_entry.tach_time}}</p><input id="edit_field_{{time_entry.id}}" type="text" class="hidden custom-table-input"></td><td><p id="hobbs_time_{{time_entry.id}}">{{ "%.1f" | format(time_entry.tach_time * 1.2) }}</p></td><td><div id="edit-btn-row"><a id="editBtn" data-entryid="{{time_entry.id}}" class="btn btn-link">edit</a><a onclick="if(confirm('Are you sure?')){}else{event.preventDefault()}" href="/deleteTimeEntry/{{time_entry.id}}" class="btn btn-link">delete</a></div><div class="hidden" id="save-btn-row"><a id="saveBtn" data-entryid="{{time_entry.id}}" class="btn btn-link">save</a><a id="cancelBtn" data-entryid="{{time_entry.id}}" class="btn btn-link">cancel</a></div></td>
-    </tr>
-    {% endfor %}
-    <tr>
-        <form id="tach_time_form" action="/add_time_entry" method="POST">
-        <td><input id="time_submit" class="btn btn-link" value="Add" type="submit"></td><td><input id="tach_time" class="custom-table-input" name="tach_time" type="text"></td><td>---</td><td></td>
-        </form>
-    </tr>
-</table>
-    <a class="btn btn-link" href="/time_table/plane_{{plane.id}}">View all</a>
-    <p id="timeEntryError" class="error"></p>
-<div style="margin-top:10vh;">
-<h2>Maintenance Schedule</h2>
-<table class="table table-striped custom-table" id="maintenance_table">
-<thead>
-<tr>
-    <td>item</td><td>date due</td></td><td>time due(tach)</td><td>complete</td>
-</tr>
-</thead>
-    <tr>
-            <td><a href="/plane_data/{{ plane.id }}/maintenance_item/new" class="btn btn-link">Add</a></td><td></td><td></td><td></td>
-    </tr>
-{% for maintenance_item in maintenance_table %}
-    <tr data-maintenance_type="{{ maintenance_item.maintenance_type }}" data-interval="{{ maintenance_item.interval }}" data-interval_hours="{{ maintenance_item.interval_hours }}" data-interval_months="{{ maintenance_item.interval_months }}">
-    {% set due_tach_formatted = maintenance_item.due_tach if maintenance_item.due_tach is not none else '---'%}
-    {% if maintenance_item.due_date is not none %}
-    {% set due_date_formatted = maintenance_item.due_date.strftime('%Y-%m-%d') %}
-    {% else %}
-    {% set due_date_formatted = '---' %}
-    {% endif %}
-        <td>{{ maintenance_item.description }}</td><td>{{ due_date_formatted }}</td><td>{{ due_tach_formatted }}</td>
-        <td>
-            <div id="maintenance_item_dropdown" class="form-floating">
-                <select data-plane-id="{{plane.id}}" data-id="{{maintenance_item.id}}" style="height: 10px;" class="form-select" id="floatingSelect">
-                    <option value="incomplete">incomplete</option>
-                    <option value="complete">complete</option>
-                    <option value="edit">edit</option>
-                    <option value="delete">delete</option>
-                </select>
-                    <label for="maintenance_item_dropdown">Status</label>
-
+    <!-- Plane Header Card -->
+    <div class="plane-header">
+        <div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-2">
+            <div>
+                <h3 id="plane" class="mb-1">{{ plane.name }}</h3>
+                <div class="meta-row">
+                    <span>ID: <strong>{{ plane.id }}</strong></span>
+                    <span>Tach: <strong>{{ plane.tach_hours }} hrs</strong></span>
+                </div>
             </div>
-        </td>
-    </tr>
-{% endfor %}
-</table>
-</div>
+        </div>
+        
+        <hr style="border-color: var(--border); margin: 1rem 0;">
+        
+        <div class="row g-3">
+            <div class="col-md-4">
+                <div class="small text-secondary">Pilot</div>
+                <div class="fw-medium">{{ current_user.name }}</div>
+                <div class="small text-secondary">Hobbs: {{ current_user.hobbs_time | round(2) }}</div>
+            </div>
+            <div class="col-md-4">
+                <div class="small text-secondary">Engine</div>
+                <div class="fw-medium" id="engine">{{ engine.serial }}</div>
+                <div class="small text-secondary">Tach: {{ engine.tach_hours }} hrs</div>
+                <a onclick="if(confirm('Are you sure you want to add a new engine?')){}else{event.preventDefault()}" 
+                   href="/plane_data/{{plane.id}}/add_new_engine" class="small text-accent text-decoration-none">
+                    <i class="bi bi-plus"></i> New engine
+                </a>
+            </div>
+            <div class="col-md-4">
+                <div class="small text-secondary">Since Major Overhaul</div>
+                <div class="fw-medium">{{ engine.get_latest_overhaul().tach_hours }} hrs</div>
+                <a onclick="if(confirm('Record a major overhaul?')){}else{event.preventDefault()}" 
+                   href="/plane_data/{{engine.id}}/overhaul" class="small text-accent text-decoration-none">
+                    <i class="bi bi-tools"></i> Record overhaul
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Time Entries -->
+    <div class="section-card">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+            <h5 class="mb-0"><i class="bi bi-clock-history me-2 text-accent"></i>Time Entries</h5>
+            <a class="btn btn-outline-modern btn-sm btn-modern" href="/time_table/plane_{{plane.id}}">View all</a>
+        </div>
+        
+        <div class="table-responsive-modern">
+            <table class="table table-modern table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Tach</th>
+                        <th>Hobbs</th>
+                        <th style="width: 140px;"></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for time_entry in time_table %}
+                    <tr id="time_entry_id_{{ time_entry.id }}">
+                        <td>{{ time_entry.created.strftime("%Y-%m-%d") }}</td>
+                        <td>
+                            <span id="tach_time_{{time_entry.id}}">{{ time_entry.tach_time }}</span>
+                            <input id="edit_field_{{time_entry.id}}" type="text" class="table-input d-none">
+                        </td>
+                        <td><span id="hobbs_time_{{time_entry.id}}">{{ "%.1f"|format(time_entry.tach_time * 1.2) }}</span></td>
+                        <td class="text-end">
+                            <div id="edit-btn-row">
+                                <button class="btn btn-sm btn-link text-accent p-0 me-2 edit-btn" data-entryid="{{time_entry.id}}">Edit</button>
+                                <a onclick="if(confirm('Delete this entry?')){}else{event.preventDefault()}" 
+                                   href="/deleteTimeEntry/{{time_entry.id}}" class="btn btn-sm btn-link text-danger p-0">Delete</a>
+                            </div>
+                            <div class="d-none" id="save-btn-row">
+                                <button class="btn btn-sm btn-link text-success p-0 me-2 save-btn" data-entryid="{{time_entry.id}}">Save</button>
+                                <button class="btn btn-sm btn-link text-secondary p-0 cancel-btn" data-entryid="{{time_entry.id}}">Cancel</button>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                    <tr>
+                        <form id="tach_time_form" action="/add_time_entry" method="POST" class="d-flex">
+                            <td><button type="submit" class="btn btn-accent btn-sm btn-modern">Add</button></td>
+                            <td><input id="tach_time" class="table-input" name="tach_time" type="text" placeholder="Hours" required></td>
+                            <td class="text-secondary">—</td>
+                            <td></td>
+                        </form>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <p id="timeEntryError" class="error mt-2 mb-0"></p>
+    </div>
+
+    <!-- Maintenance Schedule -->
+    <div class="section-card">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+            <h5 class="mb-0"><i class="bi bi-wrench-adjustable me-2 text-accent"></i>Maintenance Schedule</h5>
+            <a href="/plane_data/{{ plane.id }}/maintenance_item/new" class="btn btn-accent btn-sm btn-modern">
+                <i class="bi bi-plus"></i> Add Item
+            </a>
+        </div>
+        
+        <div class="table-responsive-modern">
+            <table class="table table-modern mb-0" id="maintenance_table">
+                <thead>
+                    <tr>
+                        <th>Item</th>
+                        <th>Date Due</th>
+                        <th>Tach Due</th>
+                        <th style="width: 160px;">Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for maintenance_item in maintenance_table %}
+                    {% set due_tach_formatted = maintenance_item.due_tach if maintenance_item.due_tach is not none else '—' %}
+                    {% if maintenance_item.due_date is not none %}
+                        {% set due_date_formatted = maintenance_item.due_date.strftime('%Y-%m-%d') %}
+                    {% else %}
+                        {% set due_date_formatted = '—' %}
+                    {% endif %}
+
+                    {# Status calculation using namespace to avoid Jinja scoping issues #}
+                    {% set ns = namespace(status_class='', status_label='', is_overdue=false, is_approaching=false, row_style='') %}
+
+                    {# Tach-based status #}
+                    {% if maintenance_item.due_tach is not none and plane.tach_hours is not none %}
+                        {% set remaining_tach = maintenance_item.due_tach - plane.tach_hours %}
+                        {% if remaining_tach <= 0 %}
+                            {% set ns.is_overdue = true %}
+                        {% elif remaining_tach <= 10 or (maintenance_item.interval_hours and remaining_tach <= (maintenance_item.interval_hours * 0.15)) %}
+                            {% set ns.is_approaching = true %}
+                        {% endif %}
+                    {% endif %}
+
+                    {# Date-based status (requires `today` from the route) #}
+                    {% if maintenance_item.due_date is not none and today is defined %}
+                        {% set days_remaining = (maintenance_item.due_date.date() - today).days %}
+                        {% if days_remaining < 0 %}
+                            {% set ns.is_overdue = true %}
+                        {% elif days_remaining <= 30 or (maintenance_item.interval_months and days_remaining <= (maintenance_item.interval_months * 30 * 0.15)) %}
+                            {% set ns.is_approaching = true %}
+                        {% endif %}
+                    {% endif %}
+
+                    {% if ns.is_overdue %}
+                        {% set ns.status_class = 'row-overdue' %}
+                        {% set ns.status_label = 'Overdue' %}
+                        {% set ns.row_style = 'background-color: rgba(239, 68, 68, 0.22) !important; border-left: 4px solid #ef4444;' %}
+                    {% elif ns.is_approaching %}
+                        {% set ns.status_class = 'row-approaching' %}
+                        {% set ns.status_label = 'Due soon' %}
+                        {% set ns.row_style = 'background-color: rgba(245, 158, 11, 0.22) !important; border-left: 4px solid #f59e0b;' %}
+                    {% else %}
+                        {% set ns.row_style = '' %}
+                    {% endif %}
+
+                    <tr class="{{ ns.status_class }}" style="{{ ns.row_style }}"
+                        data-maintenance_type="{{ maintenance_item.maintenance_type }}" 
+                        data-interval="{{ maintenance_item.interval }}" 
+                        data-interval_hours="{{ maintenance_item.interval_hours }}" 
+                        data-interval_months="{{ maintenance_item.interval_months }}">
+                        <td style="{{ ns.row_style }}">
+                            {{ maintenance_item.description }}
+                            {% if ns.status_label %}
+                                <span class="badge {{ 'badge-danger' if ns.is_overdue else 'badge-warning' }} ms-2">{{ ns.status_label }}</span>
+                            {% endif %}
+                        </td>
+                        <td style="{{ ns.row_style }}">{{ due_date_formatted }}</td>
+                        <td style="{{ ns.row_style }}">{{ due_tach_formatted }}</td>
+                        <td style="{{ ns.row_style }}">
+                            <select data-plane-id="{{plane.id}}" data-id="{{maintenance_item.id}}" 
+                                    class="form-select form-select-sm maintenance-status" style="max-width: 140px;">
+                                <option value="incomplete" {% if maintenance_item.status != 'complete' %}selected{% endif %}>Incomplete</option>
+                                <option value="complete" {% if maintenance_item.status == 'complete' %}selected{% endif %}>Complete</option>
+                                <option value="edit">Edit</option>
+                                <option value="delete">Delete</option>
+                            </select>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="4" class="text-center text-secondary py-4">No maintenance items yet. Add one to get started.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
 </div>
 
+<!-- Modal placeholder (kept for compatibility) -->
 <div id="modal" class="modal-overlay">
   <div class="modal-box">
     <button id="closeBtn" class="modal-close">×</button>
@@ -82,14 +201,10 @@
   </div>
 </div>
 
-</main>
-<a id="test-btn" class="btn btn-link">test</a>
-</body>
-<script src="{{ url_for('static', filename='plane_data.js') }}"></script>
-<!-- <script src="{{ url_for('static', filename='modal_popup.js') }}"></script> -->
-<script src="{{ url_for('static', filename='edit_entry.js') }}"></script>
-<script src="{{ url_for('static', filename='dropdown.js') }}"></script>
-{% include 'footer.html' %}
-
 {% endblock %}
 
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='plane_data.js') }}"></script>
+<script src="{{ url_for('static', filename='edit_entry.js') }}"></script>
+<script src="{{ url_for('static', filename='dropdown.js') }}"></script>
+{% endblock %}
